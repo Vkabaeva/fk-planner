@@ -221,6 +221,25 @@ export function usePlannerController(args: Args) {
     notify(softEnd !== project.softEnd || softStart !== project.softStart ? 'Работа перемещена; софт-дедлайн подстроен под дедлайн левела' : 'Работа перемещена в другой левел')
   }
 
+  const reorderProjectInLane = (projectId: string, targetProjectId: string, position: 'before' | 'after') => {
+    const source = store.projects.find((item) => item.id === projectId)
+    const target = store.projects.find((item) => item.id === targetProjectId)
+    setDraggedProjectId('')
+    setDragOverNominationId('')
+    if (!source || !target || source.id === target.id || source.nominationId !== target.nominationId) return
+
+    setStore((current) => {
+      const sourceIndex = current.projects.findIndex((item) => item.id === projectId)
+      const targetIndex = current.projects.findIndex((item) => item.id === targetProjectId)
+      if (sourceIndex < 0 || targetIndex < 0) return current
+      const projects = [...current.projects]
+      const [moving] = projects.splice(sourceIndex, 1)
+      const adjustedTargetIndex = projects.findIndex((item) => item.id === targetProjectId)
+      projects.splice(adjustedTargetIndex + (position === 'after' ? 1 : 0), 0, moving)
+      return { ...current, projects }
+    })
+  }
+
   const openProjectMove = (projectId: string) => {
     setSelectedProjectId(projectId)
     setModal('move-project')
@@ -284,7 +303,7 @@ export function usePlannerController(args: Args) {
   return {
     addSeason, deleteSeason, updateSeason, addNomination, updateNomination, deleteNomination,
     importTemplate, addProject, openNewProject, updateProject, openProjectEdit, openProjectDetails,
-    saveProjectNotes, attachProjectImages, removeProjectImage, dragProjectOverLane, dropProjectOnLane,
+    saveProjectNotes, attachProjectImages, removeProjectImage, dragProjectOverLane, dropProjectOnLane, reorderProjectInLane,
     openProjectMove, moveProject, advanceProject, logWords, removeProject, changeProjectWindow,
   }
 }

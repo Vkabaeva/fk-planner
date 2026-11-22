@@ -14,6 +14,8 @@ type Props = {
   wordsDone: number
   view: View
   dragOverNominationId: string
+  draggedProjectId: string
+  onReorderProject: (projectId: string, targetProjectId: string, position: 'before' | 'after') => void
   cloudError: string
   cloudEnabled: boolean
   saveState: 'idle' | 'saving' | 'saved' | 'error'
@@ -37,9 +39,10 @@ type Props = {
 }
 
 export default function SeasonWorkspace(props: Props) {
-  const { season, projects, activeProjectCount, wordsDone, view, dragOverNominationId, cloudError, cloudEnabled, saveState } = props
+  const { season, projects, activeProjectCount, wordsDone, view, dragOverNominationId, draggedProjectId, cloudError, cloudEnabled, saveState } = props
   const boardRef = useRef<HTMLElementTagNameMap['section']>(null)
   const nominationColumnWidth = useNominationColumnWidth(boardRef, season.nominations, projects)
+  const draggedProjectNominationId = projects.find((project) => project.id === draggedProjectId)?.nominationId ?? ''
 
   return <div className="page-content">
     <section className="welcome-row">
@@ -60,7 +63,7 @@ export default function SeasonWorkspace(props: Props) {
           return <div className={`lane ${dragOverNominationId === nomination.id ? 'drag-over' : ''}`} key={nomination.id} onDragOver={(event) => props.onDragOver(event, nomination.id)} onDragLeave={props.onDragLeave} onDrop={(event) => props.onDrop(event, nomination.id)}>
             <div className="lane-info"><div className="lane-heading"><div className="lane-name"><span className="lane-dot" /> <strong>{nomination.name}</strong><span className="count-pill">{laneProjects.length}</span></div><div className="lane-actions"><button className="icon-button" aria-label={`Редактировать левел «${nomination.name}»`} onClick={() => props.onEditNomination(nomination.id)}>✎</button></div></div>
               <div className="lane-deadline">Хард-дедлайн <b>{formatDate(nomination.deadline)}</b></div></div>
-            <LaneCards projectCount={laneProjects.length} onAdd={() => props.onOpenNewProject(nomination.id)}>{laneProjects.map((project) => <ProjectCard key={project.id} project={project} onAdvance={props.onAdvance} onLog={props.onLog} onMove={props.onMove} onEdit={props.onEdit} onOpen={props.onOpen} onDelete={props.onDelete} onDragStart={props.onDragStart} onDragEnd={props.onDragEnd} />)}</LaneCards>
+            <LaneCards projectCount={laneProjects.length} onAdd={() => props.onOpenNewProject(nomination.id)}>{laneProjects.map((project) => <ProjectCard key={project.id} project={project} onAdvance={props.onAdvance} onLog={props.onLog} onMove={props.onMove} onEdit={props.onEdit} onOpen={props.onOpen} onDelete={props.onDelete} onDragStart={props.onDragStart} onDragEnd={props.onDragEnd} draggedProjectId={draggedProjectId} draggedProjectNominationId={draggedProjectNominationId} onReorderProject={props.onReorderProject} />)}</LaneCards>
           </div>
         })}
         <button className="add-lane" onClick={() => props.onSetModal('nomination')}>＋ Новый левел</button>

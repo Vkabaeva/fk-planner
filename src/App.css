@@ -643,3 +643,8 @@ form input::placeholder, form textarea::placeholder, form label small { color: v
 }
 
 @media (max-width: 700px) { .project-title-row, .project-meta-row, .project-planning-row { grid-template-columns: minmax(0, 1fr); } }
+
+.project-card { position: relative; }
+.project-card.drop-before::before, .project-card.drop-after::after { content: ''; position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 3px; background: var(--violet-500); z-index: 2; pointer-events: none; }
+.project-card.drop-before::before { top: -2px; }
+.project-card.drop-after::after { bottom: -2px; }

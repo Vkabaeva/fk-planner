@@ -86,7 +86,7 @@ function App() {
   const activeProjectCount = seasonProjects.filter((project) => project.stageIndex > 0 && project.stageIndex < workflows[project.category].length).length
   const wordsDone = seasonProjects.reduce((sum, project) => sum + project.wordsWritten, 0)
   const actions = usePlannerController({ store, setStore, season, seasonProjects, activeSeasonId: effectiveActiveSeasonId, setActiveSeasonId, setShowAllSeasons, setView, setModal, setSelectedProjectId, setSelectedNominationId, selectedNominationId, setEditingSeasonId, draggedProjectId, setDraggedProjectId, setDragOverNominationId, authUserId: authUser?.id, notify, setDeleteConfirmation })
-  const { addSeason, deleteSeason, updateSeason, addNomination, updateNomination, deleteNomination, importTemplate, addProject, openNewProject, updateProject, openProjectEdit, openProjectDetails, saveProjectNotes, attachProjectImages, removeProjectImage, dragProjectOverLane, dropProjectOnLane, openProjectMove, moveProject, advanceProject, logWords, removeProject, changeProjectWindow } = actions
+  const { addSeason, deleteSeason, updateSeason, addNomination, updateNomination, deleteNomination, importTemplate, addProject, openNewProject, updateProject, openProjectEdit, openProjectDetails, saveProjectNotes, attachProjectImages, removeProjectImage, dragProjectOverLane, dropProjectOnLane, reorderProjectInLane, openProjectMove, moveProject, advanceProject, logWords, removeProject, changeProjectWindow } = actions
 
   const selectedProject = store.projects.find((project) => project.id === selectedProjectId)
   const recentSidebarSeasons = store.seasons.slice(-APP_CONFIG.sidebar.visibleSeasons)
@@ -146,6 +146,8 @@ function App() {
           wordsDone={wordsDone}
           view={view}
           dragOverNominationId={dragOverNominationId}
+          draggedProjectId={draggedProjectId}
+          onReorderProject={reorderProjectInLane}
           cloudError={cloudError}
           cloudEnabled={!!supabase}
           saveState={saveState}
