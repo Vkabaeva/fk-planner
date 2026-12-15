@@ -648,3 +648,10 @@ form input::placeholder, form textarea::placeholder, form label small { color: v
 .project-card.drop-before::before, .project-card.drop-after::after { content: ''; position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 3px; background: var(--violet-500); z-index: 2; pointer-events: none; }
 .project-card.drop-before::before { top: -2px; }
 .project-card.drop-after::after { bottom: -2px; }
+
+.plan-bar { padding: 0 11px; min-width: 20px; }
+.plan-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.plan-bar .resize-handle { position: absolute; top: 0; bottom: 0; width: 10px; height: 100%; margin: 0; z-index: 1; opacity: .65; }
+.plan-bar .resize-handle.start { left: 0; }
+.plan-bar .resize-handle.end { right: 0; }
+.plan-bar .resize-handle:hover, .plan-bar .resize-handle:focus-visible { opacity: 1; background: #00000012; }

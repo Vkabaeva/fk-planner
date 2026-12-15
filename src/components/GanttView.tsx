@@ -36,12 +36,12 @@ export function GanttView({ projects, nominations, onWindowChange, onOpen }: { p
   }
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const current = dragRef.current
-    if (!current) return
+    if (!current || event.pointerId !== current.pointerId) return
     const project = projects.find((item) => item.id === current.id)
     const hardDeadline = nominations.find((item) => item.id === project?.nominationId)?.deadline
     let offset = Math.round((event.clientX - current.originX) / dayWidth)
     if (current.mode === 'move' && hardDeadline && addDays(current.end, offset) > hardDeadline) offset = daysBetween(current.end, hardDeadline)
-    let nextStart = current.start
+    let nextStart = current.mode === 'end' ? (projects.find((item) => item.id === current.id)?.softStart ?? '') : current.start
     let nextEnd = current.end
     if (current.mode === 'move') { nextStart = addDays(current.start, offset); nextEnd = addDays(current.end, offset) }
     if (current.mode === 'start') { nextStart = addDays(current.start, offset); if (nextStart > current.end) nextStart = current.end }
@@ -51,10 +51,14 @@ export function GanttView({ projects, nominations, onWindowChange, onOpen }: { p
   }
   const finishDrag = (event: ReactPointerEvent<HTMLElement>) => {
     const current = dragRef.current
-    if (!current) return
+    if (!current || event.pointerId !== current.pointerId) return
     onWindowChange(current.id, current.nextStart, current.nextEnd)
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
     dragRef.current = null; setDrag(null)
+  }
+  const cancelDrag = () => {
+    dragRef.current = null
+    setDrag(null)
   }
   const sortedProjects = sortProjectsForGantt(projects, nominations)
   const rows = sortedProjects.map((project) => {
@@ -70,7 +74,7 @@ export function GanttView({ projects, nominations, onWindowChange, onOpen }: { p
   })
 
   return <div className="gantt-wrap">
-    <div className="gantt-legend"><span><i className="legend-plan" /> Плановое окно</span><span><i className="legend-hard" /> Хард-дедлайн</span><span className="gantt-note">Полосу можно будет двигать, чтобы сдвинуть план</span></div>
+    <div className="gantt-legend"><span><i className="legend-plan" /> Плановое окно</span><span><i className="legend-hard" /> Хард-дедлайн</span><span className="gantt-note">Тяни за край, чтобы изменить дату</span></div>
     <div className="gantt-board">
       <div className="gantt-label-column">
         <div className="gantt-label-head">РАБОТА</div>
@@ -84,8 +88,8 @@ export function GanttView({ projects, nominations, onWindowChange, onOpen }: { p
           <div className="gantt-days" style={{ gridTemplateColumns: `repeat(${days.length}, ${dayWidth}px)` }}>{days.map((date, index) => <div key={index} className={`${date.getDate() === 1 ? 'month-start' : ''} ${index === todayIndex ? 'today-col' : ''}`}><span>{date.getDate() === 1 ? new Intl.DateTimeFormat('ru-RU', { month: 'short' }).format(date) : ''}</span><b>{date.getDate()}</b></div>)}</div>
           {rows.map(({ project, category, visibleStart, visibleEnd, left, width, hardDeadline, hard, tooLate }) => <div className={`gantt-track gantt-row ${tooLate ? 'has-conflict' : ''}`} key={project.id} style={{ gridTemplateColumns: `repeat(${days.length}, ${dayWidth}px)` }}>
             {days.map((_, index) => <span key={index} className={`gantt-cell ${index === todayIndex ? 'today-col' : ''}`} />)}
-            {visibleEnd && <div className={`plan-bar ${typeClass(category)} ${drag?.id === project.id ? 'dragging' : ''}`} style={{ left: `${left * dayWidth}px`, width: `${width * dayWidth}px` }} onPointerDown={(event) => beginDrag(event, project, 'move')} onPointerMove={moveDrag} onPointerUp={finishDrag}>
-              <button className="resize-handle start" aria-label="Сдвинуть начало планового окна" onPointerDown={(event) => beginDrag(event, project, 'start')} onPointerMove={moveDrag} onPointerUp={finishDrag} /><span>{project.softStart ? `${formatDate(visibleStart)} – ${formatDate(visibleEnd)}` : `до ${formatDate(visibleEnd)}`}</span><button className="resize-handle end" aria-label="Сдвинуть конец планового окна" onPointerDown={(event) => beginDrag(event, project, 'end')} onPointerMove={moveDrag} onPointerUp={finishDrag} />
+            {visibleEnd && <div className={`plan-bar ${typeClass(category)} ${drag?.id === project.id ? 'dragging' : ''}`} style={{ left: `${left * dayWidth}px`, width: `${width * dayWidth}px` }} onPointerDown={(event) => beginDrag(event, project, 'move')} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
+              <button className="resize-handle start" aria-label="Сдвинуть начало планового окна" onPointerDown={(event) => beginDrag(event, project, 'start')} /><span>{project.softStart ? `${formatDate(visibleStart)} – ${formatDate(visibleEnd)}` : `до ${formatDate(visibleEnd)}`}</span><button className="resize-handle end" aria-label="Сдвинуть конец планового окна" onPointerDown={(event) => beginDrag(event, project, 'end')} />
             </div>}
             {hard >= 0 && hard < days.length && <div className="hard-marker app-tooltip" style={{ left: `${(hard + .5) * dayWidth}px` }} aria-label={`Хард-дедлайн: ${formatDate(hardDeadline)}`} data-tooltip={`Хард-дедлайн: ${formatDate(hardDeadline)}`} tabIndex={0} />}
           </div>)}
