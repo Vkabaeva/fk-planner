@@ -43,6 +43,11 @@ export default function SeasonWorkspace(props: Props) {
   const boardRef = useRef<HTMLElementTagNameMap['section']>(null)
   const nominationColumnWidth = useNominationColumnWidth(boardRef, season.nominations, projects)
   const draggedProjectNominationId = projects.find((project) => project.id === draggedProjectId)?.nominationId ?? ''
+  const sortedNominations = [...season.nominations].sort((a, b) => {
+    if (!a.deadline) return b.deadline ? 1 : 0
+    if (!b.deadline) return -1
+    return a.deadline.localeCompare(b.deadline)
+  })
 
   return <div className="page-content">
     <section className="welcome-row">
@@ -58,7 +63,7 @@ export default function SeasonWorkspace(props: Props) {
     <div className="section-heading"><div><h2>{view === 'board' ? 'Доска работ' : 'План сезона'}</h2><p>{view === 'board' ? 'Карточки распределены по левелам' : 'Плановые окна, дедлайны и загрузка'}</p></div><div className="heading-actions"><div className="view-switch"><button className={view === 'board' ? 'active' : ''} onClick={() => props.onViewChange('board')}>Доска</button><button className={view === 'gantt' ? 'active' : ''} onClick={() => props.onViewChange('gantt')}>Гант</button></div><button className="button outline" onClick={() => props.onSetModal('templates')}>Импорт шаблона</button><button className="button outline" onClick={() => props.onSetModal('nomination')}>＋ Левел</button></div></div>
     {!season.nominations.length ? <div className="empty-panel"><div className="empty-art">✿</div><h3>Начни с левелов</h3><p>Добавь левелы вручную или импортируй готовый шаблон Зимы или Лета.</p><div className="empty-actions"><button className="button primary" onClick={() => props.onSetModal('templates')}>Импортировать шаблон</button><button className="button outline" onClick={() => props.onSetModal('nomination')}>Добавить вручную</button></div></div> : view === 'board' ? (
       <section ref={boardRef} className="board-grid" style={{ '--nomination-column-width': `${nominationColumnWidth}px` } as CSSProperties}>
-        {season.nominations.map((nomination) => {
+        {sortedNominations.map((nomination) => {
           const laneProjects = projects.filter((project) => project.nominationId === nomination.id)
           return <div className={`lane ${dragOverNominationId === nomination.id ? 'drag-over' : ''}`} key={nomination.id} onDragOver={(event) => props.onDragOver(event, nomination.id)} onDragLeave={props.onDragLeave} onDrop={(event) => props.onDrop(event, nomination.id)}>
             <div className="lane-info"><div className="lane-heading"><div className="lane-name"><span className="lane-dot" /> <strong>{nomination.name}</strong><span className="count-pill">{laneProjects.length}</span></div><div className="lane-actions"><button className="icon-button" aria-label={`Редактировать левел «${nomination.name}»`} onClick={() => props.onEditNomination(nomination.id)}>✎</button></div></div>
