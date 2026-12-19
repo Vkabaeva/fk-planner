@@ -159,7 +159,8 @@ export function MoveProjectForm({ project, seasons, sourceSeason, onSave }: { pr
   const targetSeason = targetSeasons.find((item) => item.id === targetSeasonId)
   const targetNomination = targetSeason?.nominations.find((item) => item.id === nominationId)
   const hardDeadline = targetNomination?.deadline ?? ''
-  const dateError = !!(softStart && softEnd && (softEnd < softStart || (!!hardDeadline && softEnd > hardDeadline)))
+  const pastDeadline = !!hardDeadline && (softStart > hardDeadline || softEnd > hardDeadline)
+  const dateError = pastDeadline || !!(softStart && softEnd && softEnd < softStart)
 
   const changeTargetSeason = (seasonId: string) => {
     const nextSeason = targetSeasons.find((item) => item.id === seasonId)
@@ -173,9 +174,12 @@ export function MoveProjectForm({ project, seasons, sourceSeason, onSave }: { pr
     {!targetSeasons.length ? <div className="move-project-empty">Для переноса сначала создай ещё один сезон.</div> : <>
       <label>Новый сезон<select required value={targetSeasonId} onChange={(event) => changeTargetSeason(event.target.value)}>{targetSeasons.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label>Новый левел<select required disabled={!targetSeason?.nominations.length} value={nominationId} onChange={(event) => setNominationId(event.target.value)}>{targetSeason?.nominations.length ? targetSeason.nominations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>) : <option value="">Сначала добавь левел</option>}</select>{targetSeason && !targetSeason.nominations.length && <small>В выбранном сезоне пока нет левелов.</small>}</label>
-    <div className="form-row"><label>План начать<input required type="date" max={hardDeadline || undefined} value={softStart} onChange={(event) => setSoftStart(event.target.value)} /></label><label>Софт-дедлайн<input type="date" value={softEnd} min={softStart} max={hardDeadline || undefined} onChange={(event) => setSoftEnd(event.target.value)} /></label></div>
+      <div className="form-row">
+        <label>План начать<input type="date" max={hardDeadline || undefined} value={softStart} onChange={(event) => setSoftStart(event.target.value)} /></label>
+        <label>Софт-дедлайн<input type="date" value={softEnd} min={softStart || undefined} max={hardDeadline || undefined} onChange={(event) => setSoftEnd(event.target.value)} /></label>
+      </div>
       {hardDeadline && <div className="deadline-hint">Хард-дедлайн нового левела: <b>{formatDate(hardDeadline)}</b></div>}
-      {dateError && <div className="field-error">Софт-дедлайн должен быть не раньше начала и не позже дедлайна нового левела.</div>}
+      {dateError && <div className="field-error">{pastDeadline ? 'Плановые даты не могут быть позже хард-дедлайна нового левела.' : 'Софт-дедлайн не может быть раньше даты начала.'}</div>}
     </>}
     <p className="move-project-preserve">Этап, рейтинг, цель по объёму и записи прогресса сохранятся.</p>
     <div className="form-actions"><button type="submit" className="button primary" disabled={!targetSeasons.length || !targetSeason?.nominations.length || !nominationId || dateError}>Перенести работу</button></div>
