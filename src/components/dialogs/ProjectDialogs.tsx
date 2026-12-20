@@ -3,6 +3,7 @@ import type { Category, Project, ProjectImageAttachment, Season } from '../../do
 import { categories, workflows } from '../../domain/constants'
 import { formatDate } from '../../utils/dates'
 import { typeClass } from '../../utils/presentation'
+import { isProjectCompleted } from '../../utils/scheduling'
 import { defaultSoftDeadline, getLevelDefaults } from '../../domain/projectDefaults'
 import { loadProjectImage } from '../../data/projectImages'
 import CategoryIcon from '../CategoryIcon'
@@ -75,6 +76,7 @@ export function ProjectDetailsForm({ project, levelName, hardDeadline, onSave, a
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({})
   const [previewImageId, setPreviewImageId] = useState('')
   const phases = workflows[project.category]
+  const completed = isProjectCompleted(project)
   const wordsDone = project.wordsWritten
   useEffect(() => {
     let cancelled = false
@@ -132,7 +134,10 @@ export function ProjectDetailsForm({ project, levelName, hardDeadline, onSave, a
       {project.softEnd && <span className="detail-chip">Софт-дедлайн · {formatDate(project.softEnd)}</span>}
     </div>
     {project.description && <section className="project-details-section"><h3>Краткое описание</h3><p>{project.description}</p></section>}
-    <section className="project-details-stage"><span>Текущий этап · {project.stageIndex + 1} из {phases.length}</span><strong>{phases[project.stageIndex]}</strong></section>
+    <section className={completed ? 'project-details-stage is-complete' : 'project-details-stage'}>
+      <span>{completed ? 'Завершена' : `Текущий этап · ${project.stageIndex + 1} из ${phases.length}`}</span>
+      <strong>{phases[project.stageIndex]}</strong>
+    </section>
     {project.category === 'Текст' && project.targetWords > 0 && <section className="project-details-section"><h3>Цель по объёму слов</h3><p>{wordsDone.toLocaleString('ru-RU')} из {project.targetWords.toLocaleString('ru-RU')} слов</p></section>}
     <section className="project-details-section project-notes-section">
       <div className="project-notes-heading"><h3>Детали и заметки</h3>{!editingNotes && <button type="button" className="notes-edit-button" onClick={() => setEditingNotes(true)}>Редактировать</button>}</div>

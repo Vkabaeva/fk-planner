@@ -3,6 +3,10 @@ import { workflows } from '../domain/constants.ts'
 
 export type ScheduleConflict = Project[]
 
+export function isProjectCompleted(project: Project) {
+  return project.stageIndex >= workflows[project.category].length - 1
+}
+
 function compareDate(left: string, right: string) {
   if (!left && !right) return 0
   if (!left) return 1
@@ -13,8 +17,8 @@ function compareDate(left: string, right: string) {
 export function sortProjectsForGantt(projects: Project[], nominations: Nomination[]) {
   const hardDeadlines = new Map(nominations.map((nomination) => [nomination.id, nomination.deadline]))
   return [...projects].sort((left, right) => {
-    const leftCompleted = left.stageIndex >= workflows[left.category].length - 1
-    const rightCompleted = right.stageIndex >= workflows[right.category].length - 1
+    const leftCompleted = isProjectCompleted(left)
+    const rightCompleted = isProjectCompleted(right)
     if (leftCompleted !== rightCompleted) return leftCompleted ? 1 : -1
 
     return compareDate(hardDeadlines.get(left.nominationId) ?? '', hardDeadlines.get(right.nominationId) ?? '')

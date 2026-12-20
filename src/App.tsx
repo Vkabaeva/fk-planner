@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { saveCloudStore } from './data/cloudStore'
 import { isSupabaseConfigured, supabase } from './data/supabaseClient'
-import { workflows } from './domain/constants'
+import { isProjectCompleted } from './utils/scheduling'
 import { APP_CONFIG } from './config/appConfig'
 import { usePlannerData } from './hooks/usePlannerData'
 import { usePlannerController } from './hooks/usePlannerController'
@@ -83,7 +83,7 @@ function App() {
   const effectiveActiveSeasonId = store.seasons.some((item) => item.id === activeSeasonId) ? activeSeasonId : store.seasons[0]?.id ?? ''
   const season = store.seasons.find((item) => item.id === effectiveActiveSeasonId)
   const seasonProjects = useMemo(() => store.projects.filter((project) => season?.nominations.some((nomination) => nomination.id === project.nominationId)), [store.projects, season])
-  const activeProjectCount = seasonProjects.filter((project) => project.stageIndex > 0 && project.stageIndex < workflows[project.category].length).length
+  const activeProjectCount = seasonProjects.filter((project) => project.stageIndex > 0 && !isProjectCompleted(project)).length
   const wordsDone = seasonProjects.reduce((sum, project) => sum + project.wordsWritten, 0)
   const actions = usePlannerController({ store, setStore, season, seasonProjects, activeSeasonId: effectiveActiveSeasonId, setActiveSeasonId, setShowAllSeasons, setView, setModal, setSelectedProjectId, setSelectedNominationId, selectedNominationId, setEditingSeasonId, draggedProjectId, setDraggedProjectId, setDragOverNominationId, authUserId: authUser?.id, notify, setDeleteConfirmation })
   const { addSeason, deleteSeason, updateSeason, addNomination, updateNomination, deleteNomination, importTemplate, addProject, openNewProject, updateProject, openProjectEdit, openProjectDetails, saveProjectNotes, attachProjectImages, removeProjectImage, dragProjectOverLane, dropProjectOnLane, reorderProjectInLane, openProjectMove, moveProject, advanceProject, logWords, removeProject, changeProjectWindow } = actions

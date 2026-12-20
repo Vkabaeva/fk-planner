@@ -443,6 +443,33 @@ form input::placeholder, form textarea::placeholder, form label small { color: v
 .project-details-stage { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; background: var(--violet-50); }
 .project-details-stage span { color: var(--stone-600); font-size: 13px; }
 .project-details-stage strong { color: var(--violet-800); font-size: 15px; }
+.stage-line.is-complete, .project-details-stage.is-complete {
+  background: var(--green-50);
+  border-color: var(--green-200);
+}
+.is-complete .stage-label span, .project-details-stage.is-complete span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #075b2b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.is-complete .stage-label span::before, .project-details-stage.is-complete span::before {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  color: white;
+  background: var(--green-600);
+  font-size: 11px;
+  line-height: 1;
+}
+.is-complete .phase-dots span.done { background: var(--green-600); }
+.project-details-stage.is-complete strong { color: var(--stone-700); }
 .project-attachments { display: flex; flex-direction: column; gap: 8px; }
 .project-attachments h3 { margin: 0; color: var(--stone-500); font-size: 12px; font-weight: 700; }
 .project-attachment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
