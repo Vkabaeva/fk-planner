@@ -92,10 +92,40 @@ h1 { font: 700 27px 'Manrope', sans-serif; letter-spacing: -.8px; margin: 6px 0 
 .button.primary:disabled { opacity: .48; cursor: not-allowed; transform: none; }
 .button.outline { color: #655a7d; border-color: #e2dfe9; background: #fff; }
 .button.outline:hover { border-color: #c9bfde; background: #fbfaff; }
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin: 28px 0 34px; }
+.season-overview { container: season-overview / inline-size; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 28px 0 34px; }
+.season-stats { display: grid; grid-auto-rows: 1fr; gap: inherit; align-self: start; }
+.active-projects {
+  grid-column: 2 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: inherit;
+}
+.active-projects > .project-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.active-projects > .project-card:only-child { max-width: 480px; }
+.active-projects .card-actions { margin-top: auto; padding-top: 10px; }
+.active-projects-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--stone-300);
+  border-radius: 8px;
+  color: var(--stone-700);
+}
+.active-projects-empty p { margin: 0; color: var(--stone-500); font-size: 14px; }
 .stat-card { min-height: 76px; border: 1px solid #eeecf3; border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 14px 16px; box-shadow: 0 3px 12px #3f2a6410; }
 .stat-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; font-size: 17px; }
-.stat-icon.lilac { color: #826db0; background: #f0ebfb; }.stat-icon.peach { color: #b78370; background: #fbf0e9; }.stat-icon.mint { color: #638f82; background: #eaf5f0; }.stat-icon.yellow { color: #ac8b4d; background: #faf4df; }
+.stat-icon.lilac { color: #826db0; background: #f0ebfb; }.stat-icon.peach { color: #b78370; background: #fbf0e9; }.stat-icon.yellow { color: #ac8b4d; background: #faf4df; }
 .stat-card small { display: block; color: #9692a1; font-size: 12px; margin-bottom: 5px; }
 .stat-card strong { color: #3a354d; font: 700 16px 'Manrope', sans-serif; }
 .stat-card em { color: #908b9d; font: 500 10px 'DM Sans', sans-serif; }
@@ -122,10 +152,9 @@ h1 { font: 700 27px 'Manrope', sans-serif; letter-spacing: -.8px; margin: 6px 0 
 .lane-cards { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: stretch; gap: 12px; }
 .lane-cards > .project-card { min-width: 0; flex: 0 0 max(230px, calc((100% - (var(--project-columns, 3) * 12px) - 56px) / var(--project-columns, 3))); max-width: max(230px, calc((100% - (var(--project-columns, 3) * 12px) - 56px) / var(--project-columns, 3))); }
 
-.project-card { border-radius: 10px; background: #fff; padding: 12px; border: 1px solid #ebe8f0; box-shadow: 0 2px 8px #31204a09; }
-.project-card[draggable="true"] { cursor: pointer; }
-.project-card[draggable="true"]:hover { border-color: var(--violet-300); box-shadow: 0 4px 14px #1c191714; }
-.project-card[draggable="true"]:focus-visible { outline: 2px solid var(--violet-500); outline-offset: 2px; }
+.project-card { border-radius: 10px; background: #fff; padding: 12px; border: 1px solid #ebe8f0; box-shadow: 0 2px 8px #31204a09; cursor: pointer; }
+.project-card:hover { border-color: var(--violet-300); box-shadow: 0 4px 14px #1c191714; }
+.project-card:focus-visible { outline: 2px solid var(--violet-500); outline-offset: 2px; }
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .fandom-tag, .type-tag, .rating-tag, .size-tag { box-sizing: border-box; display: inline-flex; align-items: center; height: 24px; min-height: 24px; border-radius: 6px; padding: 4px 7px; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
@@ -299,7 +328,7 @@ form label small, .deadline-hint, .log-summary, .field-error, .workflow-preview 
 .plan-bar span { font-size: 11px; }
 .conflict-note, .gantt-bottom-note { font-size: 13px; }
 @media (max-width: 1000px) { .sidebar { width: 205px; flex-basis: 205px; }.topbar { padding: 0 25px; }.page-content { padding: 28px 25px; }.stats-row { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 700px) { .sidebar { width: 58px; flex-basis: 58px; padding: 18px 7px 12px; align-items: center; }.brand { padding: 0 0 28px; }.brand > div:last-child, .side-label, .nav-item:not(.selected)::after, .nav-item { font-size: 0; }.nav-item { justify-content: center; padding: 11px; width: 40px; height: 40px; }.nav-icon { font-size: 17px; }.side-divider { width: 34px; margin: 17px 0; }.season-label { padding: 0 0 8px; }.season-label span, .season-nav, .no-seasons { display: none; }.season-label button { font-size: 19px; }.sidebar-bottom { padding: 12px 0 0; flex-direction: column; gap: 6px; }.profile-copy { display: none; }.profile-summary { flex: none; }.topbar { height: 56px; padding: 0 15px; }.crumb span, .crumb b { display: none; }.crumb { font-size: 15px; }.today-label { display: none; }.page-content { padding: 25px 15px 20px; }.welcome-row { align-items: flex-start; }.welcome-row h1 { font-size: 22px; }.welcome-row .button { padding: 9px; }.welcome-row .button span { display: none; }.stats-row { gap: 8px; margin: 20px 0 27px; }.stat-card { padding: 10px; min-height: 68px; gap: 8px; }.stat-icon { width: 29px; height: 29px; font-size: 14px; }.stat-card strong { font-size: 15px; }.stat-card small { font-size: 12px; }.section-heading { align-items: flex-start; gap: 10px; flex-direction: column; }.heading-actions { width: 100%; justify-content: flex-start; }.board-grid { margin-right: -15px; }.lane { flex-basis: 83vw; }.add-lane { flex-basis: 120px; }.page-footer { gap: 8px; font-size: 12px; }.first-run { padding: 38px 25px; min-height: calc(100vh - 56px); }.first-run h1 { font-size: 39px; }.first-run > p { font-size: 16px; }.modal { padding: 19px; }.form-row { gap: 8px; }.gantt-legend { flex-wrap: wrap; }.gantt-note { margin-left: 0; width: 100%; } }
+@media (max-width: 700px) { .sidebar { width: 58px; flex-basis: 58px; padding: 18px 7px 12px; align-items: center; }.brand { padding: 0 0 28px; }.brand > div:last-child, .side-label, .nav-item:not(.selected)::after, .nav-item { font-size: 0; }.nav-item { justify-content: center; padding: 11px; width: 40px; height: 40px; }.nav-icon { font-size: 17px; }.side-divider { width: 34px; margin: 17px 0; }.season-label { padding: 0 0 8px; }.season-label span, .season-nav, .no-seasons { display: none; }.season-label button { font-size: 19px; }.sidebar-bottom { padding: 12px 0 0; flex-direction: column; gap: 6px; }.profile-copy { display: none; }.profile-summary { flex: none; }.topbar { height: 56px; padding: 0 15px; }.crumb span, .crumb b { display: none; }.crumb { font-size: 15px; }.today-label { display: none; }.page-content { padding: 25px 15px 20px; }.welcome-row { align-items: flex-start; }.welcome-row h1 { font-size: 22px; }.welcome-row .button { padding: 9px; }.welcome-row .button span { display: none; }.stats-row { gap: 10px; margin: 20px 0 27px; }.stat-card { padding: 10px; min-height: 68px; gap: 8px; }.stat-icon { width: 29px; height: 29px; font-size: 14px; }.stat-card strong { font-size: 15px; }.stat-card small { font-size: 12px; }.section-heading { align-items: flex-start; gap: 10px; flex-direction: column; }.heading-actions { width: 100%; justify-content: flex-start; }.board-grid { margin-right: -15px; }.lane { flex-basis: 83vw; }.add-lane { flex-basis: 120px; }.page-footer { gap: 8px; font-size: 12px; }.first-run { padding: 38px 25px; min-height: calc(100vh - 56px); }.first-run h1 { font-size: 39px; }.first-run > p { font-size: 16px; }.modal { padding: 19px; }.form-row { gap: 8px; }.gantt-legend { flex-wrap: wrap; }.gantt-note { margin-left: 0; width: 100%; } }
 @media (max-width: 700px) { .seasons-grid { grid-template-columns: 1fr; }.season-nav-row { display: none; } }
 @media (max-width: 920px) { .lane { grid-template-columns: minmax(0, 1fr); }.lane-info { grid-column: 1; display: flex; align-items: center; justify-content: space-between; gap: 14px; }.lane-cards { grid-column: 1; grid-row: 2; margin-top: 10px; }.lane-deadline { align-items: flex-end; text-align: right; padding: 0; white-space: nowrap; } }
 @media (max-width: 540px) { .lane-info { align-items: flex-start; flex-direction: column; gap: 5px; }.lane-deadline { align-items: flex-start; text-align: left; white-space: normal; } }
@@ -349,12 +378,10 @@ h2, h3, .section-heading h2, .project-card h3, .season-card h2, .modal-heading h
 .button.danger:hover { background: var(--vino-800); border-color: var(--vino-800); }
 .button.outline { color: var(--violet-800); border-color: var(--stone-300); background: white; }
 .button.outline:hover { color: var(--violet-900); border-color: var(--violet-300); background: var(--violet-50); }
-.stats-row { gap: 16px; }
 .stat-card { border-color: var(--stone-200); border-radius: 8px; box-shadow: 0 1px 3px #1c19170a; }
 .stat-icon { border-radius: 8px; }
 .stat-icon.lilac { color: var(--violet-700); background: var(--violet-100); }
 .stat-icon.peach { color: var(--vino-800); background: var(--vino-100); }
-.stat-icon.mint { color: var(--green-600); background: var(--green-100); }
 .stat-icon.yellow { color: #805b00; background: var(--orange-100); }
 .stat-card small, .stat-card em { color: var(--stone-500); }
 .stat-card strong, .section-heading h2 { color: var(--stone-900); }
@@ -580,21 +607,27 @@ form input::placeholder, form textarea::placeholder, form label small { color: v
 
 @media (max-width: 700px) {
   .sidebar { background: var(--stone-800); }
-  .stats-row { gap: 10px; }
   .stat-card { border-radius: 8px; }
   .section-heading h2 { font-size: 20px; }
   .lane { border-radius: 8px; }
 }
 
+@container season-overview (max-width: 510px) {
+  .stats-row { grid-template-columns: minmax(0, 1fr); }
+  .active-projects { grid-column: 1; }
+  .active-projects > .project-card:only-child { max-width: none; }
+}
+
 /* Fixed, resizable navigation rail */
+@media (min-width: 701px) {
+  .sidebar { width: var(--sidebar-width, 242px); flex: 0 0 var(--sidebar-width, 242px); }
+}
 .sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  width: var(--sidebar-width, 242px);
-  flex: 0 0 var(--sidebar-width, 242px);
   overflow: hidden;
   padding: 18px 14px 12px;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Project } from '../domain/types'
 import { workflows } from '../domain/constants'
 import { daysBetween, todayISO } from '../utils/dates'
@@ -13,6 +13,10 @@ type Props = {
   onEdit: (id: string) => void
   onOpen: (id: string) => void
   onDelete: (id: string) => void
+  drag?: LaneDrag
+}
+
+type LaneDrag = {
   onDragStart: (id: string) => void
   onDragEnd: () => void
   draggedProjectId: string
@@ -42,10 +46,11 @@ function textSizeClass(targetWords: number) {
   return 'size-maxi'
 }
 
-export default function ProjectCard({ project, onAdvance, onLog, onMove, onEdit, onOpen, onDelete, onDragStart, onDragEnd, draggedProjectId, draggedProjectNominationId, onReorderProject }: Props) {
+export default function ProjectCard({ project, onAdvance, onLog, onMove, onEdit, onOpen, onDelete, drag }: Props) {
+  const menuRef = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropPosition, setDropPosition] = useState<'before' | 'after' | ''>('')
-  const canReorderHere = !!draggedProjectId && draggedProjectId !== project.id && draggedProjectNominationId === project.nominationId
+  const canReorderHere = !!drag?.draggedProjectId && drag.draggedProjectId !== project.id && drag.draggedProjectNominationId === project.nominationId
   const getDropPosition = (event: DragEvent<HTMLElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect()
     return event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after'
@@ -57,16 +62,16 @@ export default function ProjectCard({ project, onAdvance, onLog, onMove, onEdit,
     setDropPosition(getDropPosition(event))
   }
   const handleCardDrop = (event: DragEvent<HTMLElement>) => {
-    if (!canReorderHere) return
+    if (!drag || !canReorderHere) return
     event.preventDefault()
     event.stopPropagation()
-    onReorderProject(draggedProjectId, project.id, getDropPosition(event))
+    drag.onReorderProject(drag.draggedProjectId, project.id, getDropPosition(event))
     setDropPosition('')
   }
   useEffect(() => {
     if (!menuOpen) return
     const closeMenu = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.project-menu-wrap')) setMenuOpen(false)
+      if (!(event.target instanceof Node) || !menuRef.current?.contains(event.target)) setMenuOpen(false)
     }
     document.addEventListener('pointerdown', closeMenu)
     return () => document.removeEventListener('pointerdown', closeMenu)
@@ -80,8 +85,33 @@ export default function ProjectCard({ project, onAdvance, onLog, onMove, onEdit,
   const wordsPerDay = daysLeft ? Math.ceil(Math.max(0, project.targetWords - done) / daysLeft) : 0
   const progress = project.targetWords ? Math.min(100, Math.round(done / project.targetWords * 100)) : Math.round(project.stageIndex / (phases.length - 1) * 100)
 
-  return <article className={`project-card${dropPosition ? ` drop-${dropPosition}` : ''}`} role="group" tabIndex={0} aria-label={`Карточка «${project.title}».${completed ? ' Работа завершена.' : ''} Нажмите Enter, чтобы открыть просмотр.`} draggable onClick={(event) => { if (event.target instanceof Element && event.target.closest('button')) return; onOpen(project.id) }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(project.id) } }} onDragStart={(event) => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', project.id); onDragStart(project.id) }} onDragOver={handleCardDragOver} onDragLeave={(event) => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDropPosition('') }} onDrop={handleCardDrop} onDragEnd={() => { setDropPosition(''); onDragEnd() }}>
-    <div className="card-top"><div className="card-badges">{project.fandom && <span className="fandom-tag" title={project.fandom}>{project.fandom}</span>}<span className={`type-tag ${typeClass(project.category)}`}>{project.category.toLocaleLowerCase('ru-RU')}</span>{project.category === 'Текст' && project.targetWords > 0 && <span className={`size-tag ${textSizeClass(project.targetWords)}`}>{textSize(project.targetWords)}</span>}<span className={`rating-tag ${ratingClass(project.rating)}`}>{project.rating || 'Без рейтинга'}</span></div><div className="project-menu-wrap"><button className="card-menu" aria-label={`Действия с работой «${project.title}»`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}>···</button>{menuOpen && <div className="project-menu" role="menu"><button role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onEdit(project.id) }}>Редактировать работу</button><button role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onMove(project.id) }}>Перенести в другой сезон</button><button className="danger" role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onDelete(project.id) }}>Удалить работу</button></div>}</div></div>
+  return <article
+    className={`project-card${dropPosition ? ` drop-${dropPosition}` : ''}`}
+    role="group"
+    tabIndex={0}
+    aria-label={`Карточка «${project.title}».${completed ? ' Работа завершена.' : ''} Нажмите Enter, чтобы открыть просмотр.`}
+    onClick={(event) => {
+      if (event.target instanceof Element && event.target.closest('button')) return
+      onOpen(project.id)
+    }}
+    onKeyDown={(event) => {
+      if (event.target !== event.currentTarget) return
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(project.id) }
+    }}
+    draggable={!!drag}
+    onDragStart={drag && ((event) => {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', project.id)
+      drag.onDragStart(project.id)
+    })}
+    onDragOver={drag && handleCardDragOver}
+    onDragLeave={drag && ((event) => {
+      if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDropPosition('')
+    })}
+    onDrop={drag && handleCardDrop}
+    onDragEnd={drag && (() => { setDropPosition(''); drag.onDragEnd() })}
+  >
+    <div className="card-top"><div className="card-badges">{project.fandom && <span className="fandom-tag" title={project.fandom}>{project.fandom}</span>}<span className={`type-tag ${typeClass(project.category)}`}>{project.category.toLocaleLowerCase('ru-RU')}</span>{project.category === 'Текст' && project.targetWords > 0 && <span className={`size-tag ${textSizeClass(project.targetWords)}`}>{textSize(project.targetWords)}</span>}<span className={`rating-tag ${ratingClass(project.rating)}`}>{project.rating || 'Без рейтинга'}</span></div><div className="project-menu-wrap" ref={menuRef}><button className="card-menu" aria-label={`Действия с работой «${project.title}»`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}>···</button>{menuOpen && <div className="project-menu" role="menu"><button role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onEdit(project.id) }}>Редактировать работу</button><button role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onMove(project.id) }}>Перенести в другой сезон</button><button className="danger" role="menuitem" onClick={(event) => { event.stopPropagation(); setMenuOpen(false); onDelete(project.id) }}>Удалить работу</button></div>}</div></div>
     <h3>{project.title}</h3>{project.description && <p className="project-description">{project.description}</p>}
     <div className={completed ? 'stage-line is-complete' : 'stage-line'}>
       <div className="stage-label">
